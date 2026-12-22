@@ -294,6 +294,8 @@ def _collect_input_files(
                 path strings.
             *   `entitlements`: A `File` for the entitlements file of `target`,
                 or `None` if it doesn't have one.
+            *   `src_directories`: A `tuple` of the directories (tree artifacts)
+                in `target`'s `srcs`-like attributes, e.g. generated sources.
             *   `xcode_inputs`: A `struct`, which will be passed to
                 `xcode_targets.make`, with the following fields:
 
@@ -329,6 +331,7 @@ def _collect_input_files(
     c_sources = {}
     cxx_sources = {}
     non_arc_srcs = []
+    src_directories = []
     srcs = []
 
     extra_files = [infoplist] if infoplist else []
@@ -349,6 +352,8 @@ def _collect_input_files(
             extra_files.append(file)
         else:
             srcs.append(file)
+            if file.is_directory and not file.is_source:
+                src_directories.append(file)
 
     # buildifier: disable=uninitialized
     def _handle_non_arc_srcs_file(file):
@@ -550,6 +555,7 @@ def _collect_input_files(
             c_sources = c_sources,
             cxx_sources = cxx_sources,
             entitlements = entitlements[0] if entitlements else None,
+            src_directories = tuple(src_directories),
             xcode_inputs = struct(
                 extra_file_paths = extra_file_paths,
                 extra_files = memory_efficient_depset(

@@ -116,7 +116,7 @@ def _process_library_target(
     args = compiler_args.collect(
         c_sources = target_inputs.c_sources,
         cxx_sources = target_inputs.cxx_sources,
-        srcs = target_inputs.xcode_inputs.srcs,
+        src_directories = target_inputs.src_directories,
         target = target,
     )
 

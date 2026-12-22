@@ -47,14 +47,15 @@ def _collect_compiler_args(
         *,
         c_sources,
         cxx_sources,
-        srcs,
+        src_directories,
         target):
     """Collects the compiler args for a target.
 
     Args:
         c_sources: A `dict` of C source paths.
         cxx_sources: A `dict` of C++ source paths.
-        srcs: A `depset` or `list` of the target's source `File`s.
+        src_directories: A `tuple` of the directories (tree artifacts) in the
+            target's `srcs`, e.g. generated sources.
         target: The `Target` that the compiler and linker options will be
             retrieved from.
 
@@ -76,13 +77,7 @@ def _collect_compiler_args(
     for action in target.actions:
         if action.mnemonic == "SwiftCompile":
             swift_args = action.args
-            if type(srcs) == "depset":
-                srcs = srcs.to_list()
-            swift_directories = tuple([
-                file
-                for file in srcs
-                if file.is_directory and not file.is_source
-            ])
+            swift_directories = src_directories
             break
 
     conly_args, cxx_args = _get_unprocessed_cc_compiler_opts(

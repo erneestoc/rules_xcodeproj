@@ -424,7 +424,7 @@ def _process_focused_top_level_target(
         args = compiler_args.collect(
             c_sources = target_inputs.c_sources,
             cxx_sources = target_inputs.cxx_sources,
-            srcs = target_inputs.xcode_inputs.srcs,
+            src_directories = target_inputs.src_directories,
             target = target,
         )
         previews_dynamic_frameworks = EMPTY_LIST
@@ -764,7 +764,11 @@ def _process_unfocused_top_level_target(
     args = compiler_args.collect(
         c_sources = None,
         cxx_sources = None,
-        srcs = getattr(ctx.rule.files, "srcs", EMPTY_LIST),
+        src_directories = tuple([
+            file
+            for file in getattr(ctx.rule.files, "srcs", EMPTY_LIST)
+            if file.is_directory and not file.is_source
+        ]),
         target = target,
     )
     swift_debug_settings_to_merge = memory_efficient_depset(
